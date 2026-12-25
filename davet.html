@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Davet</title>
+<style>
+  body { margin: 0; background: #f4e9d8; color: #4a3b32; font: 17px/1.55 system-ui, sans-serif; }
+  main { max-width: 34rem; margin: 0 auto; padding: 3rem 1.5rem; }
+  h1 { font-size: 1.7rem; } h2 { font-size: 1.15rem; margin-top: 2rem; }
+  a, button { color: #4a3b32; font: inherit; } hr { border: 0; border-top: 1px solid #cdbda6; margin: 3rem 0; }
+  .open { display: inline-block; background: #e0a93b; padding: .8rem 1.6rem; text-decoration: none; font-weight: 600; }
+  .copy { background: none; border: 0; text-decoration: underline; padding: .8rem 0; cursor: pointer; }
+</style>
+</head>
+<body>
+<main>
+<!-- Arkadaş daveti: https bağlantısını oyunun kendi adresine çevirir. Kimlik adresin # kısmındadır; o kısım hiçbir sunucuya gitmez. -->
+<h1 id="title"></h1>
+<p id="text"></p>
+<p id="actions"><a class="open" id="open" href="#"></a></p>
+<p id="shop"><a id="store" href="#"></a></p>
+<p><button class="copy" id="copy" type="button"></button></p>
+<script>
+  // Oyunun mağaza adresi. Boşken "Oyunu indir" satırı görünmez; mağaza sayfası açılınca doldurulacak.
+  const storeAddress = "";
+  // Telefonun diline göre Türkçe ya da İngilizce söz.
+  const words = navigator.language.startsWith("tr")
+    ? { title: "Biri seni yarışa çağırıyor", text: "Her gün herkes aynı bulmacaları çözer. Oyun kuruluysa aşağıya dokun.", open: "Oyunda aç", store: "Oyun yok mu? İndir", copy: "Açılmadı mı? Daveti kopyala, oyunda Sosyal'e yapıştır.", copied: "Kopyalandı", broken: "Bu davet eksik kopyalanmış. Arkadaşından yeniden iste." }
+    : { title: "Someone wants to play with you", text: "Everyone solves the same puzzles each day. If you have the game, tap below.", open: "Open in game", store: "No game yet? Get it", copy: "Did not open? Copy the invite and paste it under Social.", copied: "Copied", broken: "This invite is incomplete. Ask your friend for a new one." };
+  const byId = id => document.getElementById(id);
+  // Yalnızca harf ve rakam kabul edilir; adrese başka bir şey yazılıp sayfaya sızdırılamaz.
+  const id = (location.hash.match(/^#([A-Za-z0-9]{8,64})$/) || [])[1];
+  const invite = "puzzlehabit://ekle/" + id;
+  byId("title").textContent = words.title;
+  byId("text").textContent = id ? words.text : words.broken;
+  byId("open").textContent = words.open;
+  byId("open").href = invite;
+  byId("copy").textContent = words.copy;
+  byId("actions").hidden = byId("copy").hidden = !id;
+  byId("store").textContent = words.store;
+  byId("store").href = storeAddress;
+  byId("shop").hidden = !storeAddress;
+  byId("copy").onclick = async () => { await navigator.clipboard.writeText(invite); byId("copy").textContent = words.copied; };
+</script>
+</main>
+</body>
+</html>
